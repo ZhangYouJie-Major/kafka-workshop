@@ -1,0 +1,126 @@
+spring:
+  application:
+    name: kafka-springboot-demo
+
+  # Kafka配置
+  kafka:
+    # Kafka服务器地址（请根据你的实际配置修改）
+    bootstrap-servers: localhost:9092
+
+    # 生产者配置
+    producer:
+      # 键序列化器
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 值序列化器（JSON）
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # 确认模式：all表示所有副本都确认
+      acks: all
+      # 重试次数
+      retries: 3
+      # 批处理大小（字节）
+      batch-size: 16384
+      # 延迟时间（毫秒）
+      linger-ms: 10
+      # 缓冲区大小（字节）
+      buffer-memory: 33554432
+      # 压缩类型
+      compression-type: snappy
+      # 幂等性
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+
+    # 消费者配置
+    consumer:
+      # 消费者组ID
+      group-id: demo-consumer-group
+      # 自动偏移重置策略
+      auto-offset-reset: earliest
+      # 是否自动提交偏移量
+      enable-auto-commit: false
+      # 键反序列化器
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # 值反序列化器（JSON）
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      # 单次拉取最大记录数
+      max-poll-records: 500
+      # 会话超时时间
+      properties:
+        spring.json.trusted.packages: "com.kafka.demo.model"
+        session.timeout.ms: 30000
+        max.poll.interval.ms: 300000
+
+    # 监听器配置
+    listener:
+      # 确认模式：manual表示手动确认
+      ack-mode: manual
+      # 并发数
+      concurrency: 3
+      # 轮询超时时间（毫秒）
+      poll-timeout: 3000
+      # 消费失败处理
+      missing-topics-fatal: false
+
+    # Kafka Streams配置
+    streams:
+      application-id: kafka-streams-demo
+      state-dir: /tmp/kafka-streams
+      properties:
+        default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+        default.value.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+
+# 服务器配置
+server:
+  port: 8090
+  servlet:
+    context-path: /
+
+# Actuator配置（健康检查和监控）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,kafkastreams
+  endpoint:
+    health:
+      show-details: always
+
+# SpringDoc配置（Swagger文档）
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.kafka.demo: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/kafka-demo.log
+    max-size: 10MB
+    max-history: 30
+
+# 自定义配置
+kafka:
+  topics:
+    # 主题配置
+    demo-topic: demo-topic
+    user-topic: user-topic
+    order-topic: order-topic
+    event-topic: event-topic
+    transaction-topic: transaction-topic
+    stream-input-topic: stream-input-topic
+    stream-output-topic: stream-output-topic
+  # 默认分区数
+  default-partitions: 3
+  # 默认副本数
+  default-replication-factor: 1
